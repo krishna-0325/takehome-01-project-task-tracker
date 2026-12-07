@@ -185,3 +185,88 @@ We're telling you this now because it should change how carefully you document a
 The 10 goals stated in this brief are the cutoff. Meet all 10, solidly, and you have a complete submission.
 
 Stretch ideas are optional. They exist for candidates who finish the 10 with time left and want to keep building — they are never required, and they do not make up for a goal you didn't hit. Doing 8 goals well beats doing 10 goals badly. If time is short, finish fewer goals properly rather than leaving all ten half-done.
+
+---
+
+# TaskFlow — Implementation & Setup Guide
+
+## Overview
+
+**TaskFlow** implements all 10 mandatory goals with a separated three-tier architecture:
+- **Frontend (`frontend/`)**: React 18, Vite, Tailwind CSS v4, React Router v7, Axios, Recharts, Lucide React
+- **Backend (`backend/`)**: Node.js, Express.js, Prisma ORM, Zod, JWT, bcrypt, Helmet, CORS
+- **Database (`backend/prisma/`)**: PostgreSQL 17 (local `embedded-postgres` runner + Supabase-ready migrations)
+
+## Local Setup Instructions
+
+### 1. Start PostgreSQL & Configure Environment
+
+If you already have PostgreSQL running, point `backend/.env` to your `DATABASE_URL`. Otherwise, start the bundled local PostgreSQL 17 server:
+
+```bash
+cd backend
+cp .env.example .env
+npm install
+npm run db:local
+```
+
+### 2. Run Migrations & Seed Demo Data
+
+In a second terminal:
+
+```bash
+cd backend
+npm run db:migrate
+npm run db:seed
+```
+
+### 3. Start Backend & Frontend
+
+```bash
+# Terminal A (Backend API on http://localhost:5000)
+cd backend
+npm run dev
+
+# Terminal B (Frontend SPA on http://localhost:5173)
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` in your browser.
+
+## Demo Credentials
+
+| Role | Email | Password |
+|---|---|---|
+| **Manager** | `manager@taskflow.dev` | `Manager123!` |
+| **Member** | `alex@taskflow.dev` | `Member123!` |
+
+Other seeded members (password `Member123!`): `priya@taskflow.dev`, `marcus@taskflow.dev`, `sofia@taskflow.dev`, `david@taskflow.dev`, `hannah@taskflow.dev`.
+
+## Running Automated Tests
+
+Ensure PostgreSQL is running (`npm run db:local` or your local Postgres service), then run:
+
+```bash
+cd backend
+npm test
+```
+
+Tests run against an isolated `task_tracker_test` database (`16` integration tests across `5` Vitest + Supertest suites) so seeded demo data in `task_tracker` is untouched.
+
+## API Endpoints Summary
+
+- **Auth**: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `PATCH /api/auth/me`, `PATCH /api/auth/password`
+- **Users / Team**: `GET /api/users`, `POST /api/users` (Manager), `PATCH /api/users/:id` (Manager)
+- **Projects**: `GET /api/projects`, `GET /api/projects/:id`, `POST /api/projects` (Manager), `PATCH /api/projects/:id` (Manager), `POST /api/projects/:id/archive` (Manager), `POST /api/projects/:id/restore` (Manager), `POST /api/projects/:id/members` (Manager), `DELETE /api/projects/:id/members/:userId` (Manager)
+- **Tasks**: `GET /api/tasks` (server-side search/filter/sort/pagination), `GET /api/tasks/my`, `GET /api/tasks/export` (CSV), `POST /api/tasks/bulk`, `GET /api/tasks/:id`, `POST /api/tasks` (Manager), `PATCH /api/tasks/:id` (Manager), `PATCH /api/tasks/:id/status`, `DELETE /api/tasks/:id` (Manager), `POST /api/tasks/:id/dependencies` (Manager), `DELETE /api/tasks/:id/dependencies/:blockingTaskId` (Manager), `GET /api/tasks/:id/history`, `POST /api/tasks/:id/comments`
+- **Dashboard & Alerts**: `GET /api/dashboard`, `GET /api/alerts`, `GET /api/alerts/count`, `POST /api/alerts/:taskId/dismiss`
+
+## Deployment Guide (Supabase + Render + Vercel)
+
+1. **Database (Supabase)**: Create a Supabase PostgreSQL project and copy the connection string (`DATABASE_URL`). Run `npx prisma migrate deploy` and `node prisma/seed.js` against it.
+2. **Backend (Render)**: Create a Web Service pointing to `backend/`, build command `npm install && npx prisma generate && npx prisma migrate deploy`, start command `npm start`. Set `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (your Vercel URL), and `NODE_ENV=production`.
+3. **Frontend (Vercel)**: Import `frontend/` in Vercel, set `VITE_API_URL=https://<your-render-service>.onrender.com/api`, and deploy (`frontend/vercel.json` handles SPA routing).
+
