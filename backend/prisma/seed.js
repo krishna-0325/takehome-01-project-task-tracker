@@ -30,7 +30,7 @@ async function main() {
 
   const elena = await prisma.user.create({
     data: {
-      name: 'Elena Rostova',
+      name: 'Krishna Chauhan',
       email: 'manager@taskflow.dev',
       passwordHash: managerHash,
       role: 'MANAGER',
@@ -39,12 +39,12 @@ async function main() {
   });
 
   const membersData = [
-    { name: 'Alex Rivera', email: 'alex@taskflow.dev', jobTitle: 'Senior Backend Engineer' },
-    { name: 'Priya Nair', email: 'priya@taskflow.dev', jobTitle: 'Frontend Engineer' },
-    { name: 'Marcus Chen', email: 'marcus@taskflow.dev', jobTitle: 'Product Designer' },
-    { name: 'Sofia Martinez', email: 'sofia@taskflow.dev', jobTitle: 'QA Lead' },
-    { name: 'David Kim', email: 'david@taskflow.dev', jobTitle: 'DevOps Engineer' },
-    { name: 'Hannah OConnor', email: 'hannah@taskflow.dev', jobTitle: 'Data Analyst' },
+    { name: 'Mayank Singh', email: 'mayank@taskflow.dev', jobTitle: 'Senior Backend Engineer' },
+    { name: 'Dev Tomar', email: 'dev@taskflow.dev', jobTitle: 'Frontend Engineer' },
+    { name: 'Sahil Singh', email: 'sahil@taskflow.dev', jobTitle: 'Product Designer' },
+    { name: 'Sunny Chaudhary', email: 'sunny@taskflow.dev', jobTitle: 'QA Lead' },
+    { name: 'Rohan Verma', email: 'rohan@taskflow.dev', jobTitle: 'DevOps Engineer' },
+    { name: 'Ananya Sharma', email: 'ananya@taskflow.dev', jobTitle: 'Data Analyst' },
   ];
 
   const memberUsers = {};
@@ -61,7 +61,14 @@ async function main() {
     memberUsers[m.email.split('@')[0]] = user;
   }
 
-  const { alex, priya, marcus, sofia, david, hannah } = memberUsers;
+  const {
+    mayank: alex,
+    dev: priya,
+    sahil: marcus,
+    sunny: sofia,
+    rohan: david,
+    ananya: hannah,
+  } = memberUsers;
 
   const projectsSpec = [
     {
@@ -632,8 +639,8 @@ async function main() {
     }
   }
 
-  // Seed one AlertDismissal for Alex on ACME-2? Better yet, leave overdue alerts active by default
-  // so Alex sees his overdue alerts immediately, and dismiss FINX-3 for David so both states are visible.
+  // Leave overdue alerts active by default so Mayank sees his overdue alerts immediately,
+  // and dismiss FINX-3 for Rohan so both active and dismissed states are visible.
   const finx3 = createdTasksByRef['FINX-3'];
   await prisma.alertDismissal.create({
     data: {
@@ -645,8 +652,8 @@ async function main() {
   });
 
   console.log('Seed completed:');
-  console.log('- 1 Manager: manager@taskflow.dev / Manager123!');
-  console.log('- 6 Members: alex@taskflow.dev (and priya, marcus, sofia, david, hannah) / Member123!');
+  console.log('- 1 Manager (Krishna Chauhan): manager@taskflow.dev / Manager123!');
+  console.log('- 6 Members: mayank@taskflow.dev (Mayank Singh), dev@taskflow.dev (Dev Tomar), sahil@taskflow.dev (Sahil Singh), sunny@taskflow.dev (Sunny Chaudhary), rohan@taskflow.dev, ananya@taskflow.dev / Member123!');
   console.log('- 5 Projects (4 active, 1 archived)');
   console.log(`- ${tasksSpec.length} Tasks with dependencies, history, comments, and overdue alerts`);
 }

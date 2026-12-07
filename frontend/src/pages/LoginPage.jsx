@@ -113,16 +113,16 @@ export default function LoginPage() {
                 onClick={() => fillDemo('manager@taskflow.dev', 'Manager123!')}
                 className="text-left p-2.5 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors"
               >
-                <div className="text-xs font-semibold text-slate-900">Manager</div>
+                <div className="text-xs font-semibold text-slate-900">Manager (Krishna)</div>
                 <div className="text-[11px] text-slate-500 truncate">manager@taskflow.dev</div>
               </button>
               <button
                 type="button"
-                onClick={() => fillDemo('alex@taskflow.dev', 'Member123!')}
+                onClick={() => fillDemo('mayank@taskflow.dev', 'Member123!')}
                 className="text-left p-2.5 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors"
               >
-                <div className="text-xs font-semibold text-slate-900">Member</div>
-                <div className="text-[11px] text-slate-500 truncate">alex@taskflow.dev</div>
+                <div className="text-xs font-semibold text-slate-900">Member (Mayank)</div>
+                <div className="text-[11px] text-slate-500 truncate">mayank@taskflow.dev</div>
               </button>
             </div>
           </div>

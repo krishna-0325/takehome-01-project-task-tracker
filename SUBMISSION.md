@@ -15,10 +15,10 @@
 
 | Role | Email | Password |
 |------|-------|----------|
-| Manager | `manager@taskflow.dev` | `Manager123!` |
-| Member | `alex@taskflow.dev` | `Member123!` |
+| Manager (Krishna Chauhan) | `manager@taskflow.dev` | `Manager123!` |
+| Member (Mayank Singh) | `mayank@taskflow.dev` | `Member123!` |
 
-*(Additional seeded members with password `Member123!`: `priya@taskflow.dev`, `marcus@taskflow.dev`, `sofia@taskflow.dev`, `david@taskflow.dev`, `hannah@taskflow.dev`.)*
+*(Additional seeded members with password `Member123!`: `dev@taskflow.dev` (Dev Tomar), `sahil@taskflow.dev` (Sahil Singh), `sunny@taskflow.dev` (Sunny Chaudhary), `rohan@taskflow.dev` (Rohan Verma), `ananya@taskflow.dev` (Ananya Sharma).)*
 
 ## Stack
 
