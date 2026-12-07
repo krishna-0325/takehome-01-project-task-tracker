@@ -1,0 +1,196 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  MANAGER
+  MEMBER
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TaskStatus {
+  BACKLOG
+  IN_PROGRESS
+  IN_REVIEW
+  BLOCKED
+  DONE
+}
+
+enum HistoryAction {
+  CREATED
+  FIELD_UPDATED
+  STATUS_CHANGED
+  ASSIGNED
+  UNASSIGNED
+  DEPENDENCY_ADDED
+  DEPENDENCY_REMOVED
+  COMMENTED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(MEMBER)
+  jobTitle     String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  ownedProjects      Project[]       @relation("ProjectOwner")
+  projectMemberships ProjectMember[]
+  taskAssignments    TaskAssignee[]
+  createdTasks       Task[]          @relation("TaskCreator")
+  historyEntries     TaskHistory[]
+  comments           Comment[]
+  alertDismissals    AlertDismissal[]
+
+  @@index([role])
+}
+
+model Project {
+  id          String    @id @default(uuid())
+  key         String    @unique
+  name        String
+  description String    @default("")
+  ownerId     String
+  isArchived  Boolean   @default(false)
+  archivedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  owner   User            @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  members ProjectMember[]
+  tasks   Task[]
+
+  @@index([isArchived])
+  @@index([ownerId])
+}
+
+model ProjectMember {
+  id        String   @id @default(uuid())
+  projectId String
+  userId    String
+  joinedAt  DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([userId])
+}
+
+model Task {
+  id             String       @id @default(uuid())
+  projectId      String
+  taskNumber     Int
+  title          String
+  description    String       @default("")
+  priority       TaskPriority @default(MEDIUM)
+  status         TaskStatus   @default(BACKLOG)
+  previousStatus TaskStatus?
+  dueDate        DateTime?
+  dueDateVersion Int          @default(1)
+  completedAt    DateTime?
+  createdById    String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  project         Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdBy       User             @relation("TaskCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  assignees       TaskAssignee[]
+  blockedBy       TaskDependency[] @relation("DependentTask")
+  blocking        TaskDependency[] @relation("BlockingTask")
+  history         TaskHistory[]
+  comments        Comment[]
+  alertDismissals AlertDismissal[]
+
+  @@unique([projectId, taskNumber])
+  @@index([projectId, status])
+  @@index([status, dueDate])
+  @@index([priority])
+  @@index([updatedAt])
+  @@index([completedAt])
+}
+
+model TaskAssignee {
+  id         String   @id @default(uuid())
+  taskId     String
+  userId     String
+  assignedAt DateTime @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, userId])
+  @@index([userId])
+}
+
+model TaskDependency {
+  id             String   @id @default(uuid())
+  taskId         String
+  blockingTaskId String
+  createdAt      DateTime @default(now())
+
+  task         Task @relation("DependentTask", fields: [taskId], references: [id], onDelete: Cascade)
+  blockingTask Task @relation("BlockingTask", fields: [blockingTaskId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, blockingTaskId])
+  @@index([blockingTaskId])
+}
+
+model TaskHistory {
+  id        String        @id @default(uuid())
+  taskId    String
+  actorId   String
+  action    HistoryAction
+  field     String?
+  oldValue  String?
+  newValue  String?
+  createdAt DateTime      @default(now())
+
+  task  Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([taskId, createdAt])
+  @@index([createdAt])
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  taskId    String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+
+  task   Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([taskId, createdAt])
+}
+
+model AlertDismissal {
+  id               String   @id @default(uuid())
+  taskId           String
+  userId           String
+  dueDateVersion   Int
+  dismissedDueDate DateTime
+  dismissedAt      DateTime @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, userId])
+  @@index([userId])
+}
