@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
+const prisma = require('./config/prisma');
 const env = require('./config/env');
 const { errorHandler } = require('./middleware/errorHandler');
 
@@ -19,15 +20,21 @@ app.use(
     crossOriginResourcePolicy: false,
   })
 );
+const DEFAULT_ALLOWED_ORIGINS = [
+  'http://localhost:5173',
+  'https://takehome-01-project-task-tracker.vercel.app',
+];
+
 app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true);
       const normalizedOrigin = origin.trim().replace(/\/+$/, '');
-      const allowed = env.corsOrigin
+      const envAllowed = env.corsOrigin
         .split(',')
         .map((s) => s.trim().replace(/\/+$/, ''))
         .filter(Boolean);
+      const allowed = Array.from(new Set([...DEFAULT_ALLOWED_ORIGINS, ...envAllowed]));
       if (allowed.includes(normalizedOrigin) || allowed.includes('*')) {
         return callback(null, true);
       }
@@ -42,8 +49,21 @@ if (env.nodeEnv !== 'test') {
   app.use(morgan('dev'));
 }
 
-app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+app.get('/api/health', async (req, res) => {
+  if (req.query.db === 'true') {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      return res.json({ status: 'ok', db: 'connected', timestamp: new Date().toISOString() });
+    } catch (err) {
+      return res.status(503).json({
+        status: 'degraded',
+        db: 'error',
+        code: err.code || err.name || 'DB_ERROR',
+        timestamp: new Date().toISOString(),
+      });
+    }
+  }
+  return res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
 app.use('/api/auth', authRoutes);

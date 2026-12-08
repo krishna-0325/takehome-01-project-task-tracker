@@ -3,10 +3,11 @@
 ## Links
 
 - **GitHub repository:** https://github.com/krishna-0325/takehome-01-project-task-tracker
-- **Live application:** Not deployed externally (running and verified locally on `http://localhost:5173` + `http://localhost:5000` + PostgreSQL 17; deployment configs for Vercel, Render, and Supabase are included).
+- **Live application:** https://takehome-01-project-task-tracker.vercel.app (Backend API: https://takehome-01-project-task-tracker.onrender.com)
 
 ## Notes 
 
+- **Hosted cold-start note:** The backend API is hosted on Render's free tier, which sleeps after 15 minutes of inactivity—the first login/request after an idle period can take ~45–60 seconds while the server wakes up.
 - Local development requires zero external PostgreSQL installation: run `npm run db:local` inside `backend/` to start an isolated PostgreSQL 17 instance via `embedded-postgres`, then apply migrations (`npm run db:migrate`) and seed data (`npm run db:seed`).
 - Automated integration tests (`cd backend && npm test`) run against a separate `task_tracker_test` database on the same PostgreSQL server so seeded demo data is preserved.
 - Browser DevTools automation could not attach because Chrome remote debugging (`DevToolsActivePort`) was not active locally; therefore, verification rests on all 16 automated backend Supertest integration tests, `vite build`, and live HTTP checks through the Vite `/api` proxy.
@@ -27,7 +28,7 @@
 | Frontend | React 18, Vite, Tailwind CSS v4, React Router, Axios, Recharts, Lucide React | Fast SPA tooling, responsive SaaS UI, clean client routing, and interactive SVG charts |
 | Backend | Node.js, Express.js, Zod, JWT (`jsonwebtoken`), `bcrypt`, Helmet, CORS | Explicit middleware pipeline for RBAC, transactional business rules, and centralized error handling |
 | Database | PostgreSQL 17 + Prisma ORM (`embedded-postgres` locally) | Enforces relational foreign keys, composite unique constraints, `CHECK` constraints, and atomic transactions |
-| Hosting | Configured for Vercel (frontend), Render (backend), Supabase (PostgreSQL) | Free-tier friendly split matching clean frontend/backend/database separation |
+| Hosting | Vercel (frontend), Render (backend), Supabase (PostgreSQL) | Free-tier friendly split matching clean frontend/backend/database separation |
 
 ## Goal checklist
 
@@ -50,7 +51,7 @@ Built end-to-end across a single focused multi-phase engineering session (~6–7
 
 ## What would you do next, with another 12 hours?
 
-1. Deploy live to Supabase, Render, and Vercel and run Playwright/Chrome end-to-end UI tests against the deployed URLs.
+1. Run automated Playwright end-to-end UI tests against the live Vercel + Render deployment.
 2. Code-split Recharts and heavy route bundles with `React.lazy` to reduce the initial JS bundle below Vite's 500 kB chunk warning.
 3. Add a drag-and-drop Kanban board view (calling the same `PATCH /api/tasks/:id/status` lifecycle endpoint) and move dashboard assignee aggregations to native PostgreSQL `GROUP BY` queries for 100x scale.
 
