@@ -14,15 +14,24 @@ const alertRoutes = require('./routes/alerts');
 
 const app = express();
 
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginResourcePolicy: false,
+  })
+);
 app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true);
-      const allowed = env.corsOrigin.split(',').map((s) => s.trim());
-      if (allowed.includes(origin) || allowed.includes('*')) {
+      const normalizedOrigin = origin.trim().replace(/\/+$/, '');
+      const allowed = env.corsOrigin
+        .split(',')
+        .map((s) => s.trim().replace(/\/+$/, ''))
+        .filter(Boolean);
+      if (allowed.includes(normalizedOrigin) || allowed.includes('*')) {
         return callback(null, true);
       }
+      console.warn(`CORS blocked origin: ${origin} (allowed: ${allowed.join(', ')})`);
       return callback(null, false);
     },
     credentials: true,
