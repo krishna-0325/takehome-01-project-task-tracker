@@ -9,6 +9,7 @@ const TEST_DB_URL =
 module.exports = async function setup() {
   process.env.NODE_ENV = 'test';
   process.env.DATABASE_URL = TEST_DB_URL;
+  process.env.DIRECT_URL = TEST_DB_URL;
   process.env.JWT_SECRET = 'test-jwt-secret-key';
 
   const adminUrl = TEST_DB_URL.replace(/\/[^/?]+(\?|$)/, '/postgres$1');
