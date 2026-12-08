@@ -53,7 +53,13 @@ app.get('/api/health', async (req, res) => {
   if (req.query.db === 'true') {
     try {
       await prisma.$queryRaw`SELECT 1`;
-      return res.json({ status: 'ok', db: 'connected', timestamp: new Date().toISOString() });
+      const userCount = await prisma.user.count();
+      return res.json({
+        status: 'ok',
+        db: 'connected',
+        userCount,
+        timestamp: new Date().toISOString(),
+      });
     } catch (err) {
       return res.status(503).json({
         status: 'degraded',
