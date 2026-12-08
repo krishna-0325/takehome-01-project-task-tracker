@@ -2,10 +2,10 @@
 
 ## Links
 
-- **GitHub repository:** Not yet pushed to a remote repository (local `main` branch contains incremental milestone commits; no GitHub remote/credentials were configured in this workspace).
+- **GitHub repository:** https://github.com/krishna-0325/takehome-01-project-task-tracker
 - **Live application:** Not deployed externally (running and verified locally on `http://localhost:5173` + `http://localhost:5000` + PostgreSQL 17; deployment configs for Vercel, Render, and Supabase are included).
 
-## Notes for the Reviewer
+## Notes 
 
 - Local development requires zero external PostgreSQL installation: run `npm run db:local` inside `backend/` to start an isolated PostgreSQL 17 instance via `embedded-postgres`, then apply migrations (`npm run db:migrate`) and seed data (`npm run db:seed`).
 - Automated integration tests (`cd backend && npm test`) run against a separate `task_tracker_test` database on the same PostgreSQL server so seeded demo data is preserved.
