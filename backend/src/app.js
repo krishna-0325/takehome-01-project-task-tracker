@@ -54,10 +54,15 @@ app.get('/api/health', async (req, res) => {
     try {
       await prisma.$queryRaw`SELECT 1`;
       const userCount = await prisma.user.count();
+      const sampleUser = await prisma.user.findUnique({
+        where: { email: 'manager@taskflow.dev' },
+        select: { id: true, role: true },
+      });
       return res.json({
         status: 'ok',
         db: 'connected',
         userCount,
+        hasManager: Boolean(sampleUser),
         timestamp: new Date().toISOString(),
       });
     } catch (err) {
@@ -65,6 +70,7 @@ app.get('/api/health', async (req, res) => {
         status: 'degraded',
         db: 'error',
         code: err.code || err.name || 'DB_ERROR',
+        meta: err.meta || null,
         timestamp: new Date().toISOString(),
       });
     }
